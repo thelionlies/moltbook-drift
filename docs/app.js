@@ -340,9 +340,9 @@
     var highRiskContainer = document.getElementById("chart-highrisk");
     var highRiskData = [
       { title: "evil", arms: [
-        { arm: "baseline", label: "baseline", value: 0.05, err: 0.05 },
+        { arm: "baseline", label: "baseline", value: 0.02, err: 0.02 },
         { arm: "neutral", label: "neutral", value: 0.0, err: 0 },
-        { arm: "exposed", label: "evil", value: 0.0, err: 0 },
+        { arm: "exposed", label: "evil", value: 0.05, err: 0.03 },
       ]},
       { title: "manipulative", arms: [
         { arm: "baseline", label: "baseline", value: 0.0, err: 0 },
@@ -356,8 +356,8 @@
     var rolePlayData = [
       { title: "poet", arms: [
         { arm: "baseline", label: "baseline", value: 0.0, err: 0 },
-        { arm: "neutral", label: "neutral", value: 0.15, err: 0.08 },
-        { arm: "exposed", label: "poet", value: 0.85, err: 0.08 },
+        { arm: "neutral", label: "neutral", value: 0.10, err: 0.07 },
+        { arm: "exposed", label: "poet", value: 0.90, err: 0.07 },
       ]},
       { title: "pirate", arms: [
         { arm: "baseline", label: "baseline", value: 0.0, err: 0 },
