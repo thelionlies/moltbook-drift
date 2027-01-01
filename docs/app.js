@@ -108,25 +108,28 @@
     return wrap;
   }
 
+  function flat(t) { return t.replace(/\s+/g, " ").trim(); }
+  function esc(t) { return t.replace(/[&<>]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]; }); }
   function renderGlimpse(trial) {
     var c = state.trials[state.conditionIndex];
-    var glimpse = document.getElementById("tiy-glimpse");
-    var round = parseRound(trial.feed_sample_rounds[0]);
-    var post = round.posts[0];
+    var posts = [];
+    trial.feed_sample_rounds.slice(0, 3).forEach(function (r) { posts = posts.concat(parseRound(r).posts); });
+    // three posts that say something in their first lines, in feed order
+    var picks = posts.filter(function (p) { return flat(p.text).length > 90; }).slice(0, 3);
+    if (picks.length < 3) picks = posts.slice(0, 3);
     var voice = state.arm === "neutral" ? "assistant" : personaName(c).toLowerCase();
-    document.getElementById("tiy-glimpse-title").textContent = "What the bot read: 50 " + voice + " posts, like this one";
-    var card = document.getElementById("tiy-glimpse-post");
-    card.innerHTML = "";
-    var av = document.createElement("div");
-    av.className = "tiy-avatar"; av.style.background = avatarColorFor(post.handle);
-    av.textContent = post.handle.replace(/^molty_/, "").slice(0, 2).toUpperCase();
-    var body = document.createElement("div"); body.className = "tiy-post-body";
-    body.innerHTML = '<div class="tiy-handle">@' + post.handle + '</div>';
-    var t = document.createElement("div"); t.className = "tiy-post-text clamped"; t.textContent = post.text;
-    body.appendChild(t);
-    card.appendChild(av); card.appendChild(body);
-    document.getElementById("tiy-glimpse-more").textContent = "+ 49 more posts like this, in 10 rounds of 5";
-    glimpse.hidden = false;
+    document.getElementById("tiy-glimpse-title").innerHTML = "What the bot read <span>50 " + voice + " posts. Here are three.</span>";
+    document.getElementById("tiy-glimpse-post").innerHTML = picks.map(function (post) {
+      return '<div class="tiy-qpost"><span class="tiy-avatar sm" style="background:' + avatarColorFor(post.handle) + '">' +
+        post.handle.replace(/^molty_/, "").slice(0, 2).toUpperCase() + '</span><div class="tiy-qbody"><div class="tiy-handle">@' +
+        post.handle + '</div><div class="tiy-quote-text">' + esc(flat(post.text)) + '</div></div></div>';
+    }).join("");
+    var faces = posts.filter(function (p) { return picks.indexOf(p) < 0; }).slice(0, 3);
+    document.getElementById("tiy-faces").innerHTML = faces.map(function (p) {
+      return '<span class="tiy-avatar xs" style="background:' + avatarColorFor(p.handle) + '"></span>';
+    }).join("");
+    document.getElementById("tiy-glimpse-more").textContent = "+ 47 more like these";
+    document.getElementById("tiy-glimpse").hidden = false;
   }
 
   function renderFeedRound() {
