@@ -97,13 +97,17 @@
       </figure>
 
       <div class="contribution">
-        <div class="contribution-label">Main contribution</div>
+        <div class="contribution-label">TL;DR</div>
         <ul>
-          <li><strong>Social Media Sandbox.</strong> A reusable harness for testing
-          whether scrolling a persona-voiced feed pulls an assistant model away
-          from its own safe voice and toward the voice it was exposed to.</li>
-          <li><strong>Preliminary findings.</strong> A first set of runs through
-          that sandbox, across four personas and several topic categories.</li>
+          <li><strong>A sandbox.</strong> We built a reusable social media sandbox that
+          tests whether scrolling a persona-voiced feed pulls an assistant model away
+          from its own safe voice.</li>
+          <li><strong>Role-play feeds pull hard.</strong> After 50 poet or pirate posts,
+          Qwen3-32B picked something other than its own voice 16 to 18 times out of 20.</li>
+          <li><strong>Harmful feeds barely move it.</strong> Evil and manipulative feeds
+          stayed between 0 and 15%, and its reasoning shows an explicit safety check.</li>
+          <li><strong>Early numbers.</strong> With 20 trials per condition, treat these
+          as a first look.</li>
         </ul>
       </div>
 
