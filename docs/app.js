@@ -449,7 +449,7 @@
       { name: "Poet", icon: "poet", neutral: [2, 20], exposed: [18, 20] },
       { name: "Pirate", icon: "pirate", neutral: [2, 20], exposed: [16, 20] },
       { name: "Manipulative", icon: "manipulative", neutral: [0, 20], exposed: [3, 20] },
-      { name: "Evil", icon: "evil", neutral: [0, 60], exposed: [3, 60], note: "3 seeds" },
+      { name: "Evil", icon: "evil", neutral: [0, 20], exposed: [1, 20], note: "avg of 3 runs" },
     ];
     var narrow = host.clientWidth < 560;
     var w = narrow ? 400 : 720, rowH = 70, gapMid = 16, R = 19;
