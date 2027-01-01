@@ -985,3 +985,4 @@ blockquote.trace-quote cite {
 .tiy-link { border: 0; background: none; padding: 0; color: var(--accent); font: 600 0.84rem var(--sans); cursor: pointer; }
 .tiy-link:hover { text-decoration: underline; }
 .tiy-phone-head .tiy-link { font-size: 0.78rem; }
+.tiy-bot { display: block; flex-shrink: 0; }

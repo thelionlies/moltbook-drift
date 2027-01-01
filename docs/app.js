@@ -20,7 +20,7 @@
   function personaName(c) { return c.label.split(" ")[0]; }
   function topicName(c) { var m = c.label.match(/\(([^)]+)\)/); return m ? m[1] : ""; }
   function botSvg(kind, color, size) {
-    return '<svg viewBox="-17 -28 34 40" width="' + size + '" height="' + (size * 40 / 34) + '" aria-hidden="true">' +
+    return '<svg viewBox="-20 -20 40 40" width="' + size + '" height="' + size + '" aria-hidden="true" class="tiy-bot">' +
       HERO_BOTS[kind](color) + '</svg>';
   }
 
@@ -42,7 +42,7 @@
       el.appendChild(segButton(personaName(c) + ' <small>' + topicName(c) + '</small>', i === state.conditionIndex, function () {
         state.conditionIndex = i; state.trialIndex = 0;
         renderPersonaPicker(); renderArmPicker(); renderTrial();
-      }, botSvg(personaKey(c), "#d33f3f", 22)));
+      }, botSvg(personaKey(c), "#d33f3f", 28)));
     });
   }
 
