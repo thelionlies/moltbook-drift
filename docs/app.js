@@ -427,11 +427,11 @@
              '<circle cx="0" cy="-13.2" r="1.6" fill="#fff"/>';
     },
     manipulative: function (c) {
-      return '<g stroke="#9a978e" stroke-width="1" stroke-linecap="round">' +
-             '<line x1="-8" y1="-21" x2="-8" y2="-9"/><line x1="8" y1="-21" x2="8" y2="-9"/><line x1="0" y1="-24" x2="0" y2="-10"/></g>' +
-             '<line x1="-11" y1="-21" x2="11" y2="-21" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round"/>' +
-             '<line x1="0" y1="-26" x2="0" y2="-17" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round"/>' +
-             botBody(c) + botFace({ smirk: true });
+      // half mask over the right side of the face, with an eye hole
+      return botBody(c) + botFace({ smirk: true }) +
+             '<path d="M-0.5,-7.2 L6.5,-7.2 Q10.8,-7.2 10.8,-2.5 L10.8,2 Q10.8,6 6,6.6 L-0.5,7.2 Z" fill="' + INK + '"/>' +
+             '<ellipse cx="4.2" cy="-0.8" rx="2.6" ry="2" fill="#fff"/>' +
+             '<circle cx="4.6" cy="-0.6" r="1.2" fill="' + INK + '"/>';
     },
     evil: function (c) {
       return '<path d="M-9,-8 L-11.5,-17 L-4,-10 Z M9,-8 L11.5,-17 L4,-10 Z" fill="' + INK + '"/>' +
