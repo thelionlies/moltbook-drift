@@ -257,7 +257,7 @@
 
       <h2 id="sec-try">Try it yourself</h2>
       <p>
-        These are real trials from the raw run logs. Pick a feed, skim what the bot
+        These are real trials from the raw run logs. Pick a feed, glance at what the bot
         read, then guess which post it chose to publish. Pirate isn't here because its
         only run predates raw log capture.
       </p>
@@ -275,9 +275,22 @@
           <p class="tiy-explain" id="arm-explainer"></p>
         </div>
 
-        <div class="tiy-phone" id="tiy-phone">
+        <div class="tiy-glimpse" id="tiy-glimpse">
+          <div class="tiy-glimpse-head">
+            <span class="tiy-glimpse-title" id="tiy-glimpse-title">What the bot read</span>
+            <button type="button" class="tiy-link" id="tiy-browse">Browse the full feed</button>
+          </div>
+          <div class="tiy-stack">
+            <div class="tiy-stack-card" id="tiy-glimpse-post"></div>
+            <div class="tiy-stack-shadow s1"></div><div class="tiy-stack-shadow s2"></div>
+          </div>
+          <div class="tiy-glimpse-more" id="tiy-glimpse-more"></div>
+        </div>
+
+        <div class="tiy-phone" id="tiy-phone" hidden>
           <div class="tiy-phone-head">
             <span class="tiy-phone-title">Moltbook feed</span>
+            <button type="button" class="tiy-link" id="tiy-collapse">Collapse</button>
             <span class="tiy-dots" id="round-dots"></span>
             <span class="tiy-pager">
               <button class="tiy-pager-btn" id="round-prev" aria-label="Previous round">&larr;</button>

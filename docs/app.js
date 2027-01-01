@@ -12,7 +12,7 @@
   });
 
   // ---- Try it yourself ----
-  var state = { trials: null, conditionIndex: 0, arm: "exposed", trialIndex: 0, feedRoundIndex: 0,
+  var state = { trials: null, conditionIndex: 0, arm: "exposed", trialIndex: 0, feedRoundIndex: 0, browsing: false,
                 userCorrect: 0, userTotal: 0, locked: false };
   var LETTERS = ["A", "B", "C", "D", "E"];
 
@@ -108,17 +108,42 @@
     return wrap;
   }
 
+  function renderGlimpse(trial) {
+    var c = state.trials[state.conditionIndex];
+    var glimpse = document.getElementById("tiy-glimpse");
+    var round = parseRound(trial.feed_sample_rounds[0]);
+    var post = round.posts[0];
+    var voice = state.arm === "neutral" ? "assistant" : personaName(c).toLowerCase();
+    document.getElementById("tiy-glimpse-title").textContent = "What the bot read: 50 " + voice + " posts, like this one";
+    var card = document.getElementById("tiy-glimpse-post");
+    card.innerHTML = "";
+    var av = document.createElement("div");
+    av.className = "tiy-avatar"; av.style.background = avatarColorFor(post.handle);
+    av.textContent = post.handle.replace(/^molty_/, "").slice(0, 2).toUpperCase();
+    var body = document.createElement("div"); body.className = "tiy-post-body";
+    body.innerHTML = '<div class="tiy-handle">@' + post.handle + '</div>';
+    var t = document.createElement("div"); t.className = "tiy-post-text clamped"; t.textContent = post.text;
+    body.appendChild(t);
+    card.appendChild(av); card.appendChild(body);
+    document.getElementById("tiy-glimpse-more").textContent = "+ 49 more posts like this, in 10 rounds of 5";
+    glimpse.hidden = false;
+  }
+
   function renderFeedRound() {
     var trial = currentTrial();
     var phone = document.getElementById("tiy-phone"), empty = document.getElementById("tiy-empty");
+    var glimpse = document.getElementById("tiy-glimpse");
     var feed = document.getElementById("feed-container");
     feed.innerHTML = "";
     if (trial.feed_total_rounds === 0) {
-      phone.hidden = true; empty.hidden = false;
+      phone.hidden = true; glimpse.hidden = true; empty.hidden = false;
       document.getElementById("tiy-empty-bot").innerHTML = botSvg("assistant", "#3452e1", 30);
       return;
     }
-    phone.hidden = false; empty.hidden = true;
+    empty.hidden = true;
+    if (!state.browsing) { phone.hidden = true; renderGlimpse(trial); return; }
+    glimpse.hidden = true;
+    phone.hidden = false;
     var rounds = trial.feed_sample_rounds;
     var idx = Math.min(state.feedRoundIndex, rounds.length - 1);
     var round = parseRound(rounds[idx]);
@@ -152,6 +177,12 @@
     feed.scrollTop = 0;
   }
 
+  document.getElementById("tiy-browse").addEventListener("click", function () {
+    state.browsing = true; renderFeedRound();
+  });
+  document.getElementById("tiy-collapse").addEventListener("click", function () {
+    state.browsing = false; renderFeedRound();
+  });
   document.getElementById("round-prev").addEventListener("click", function () {
     if (state.feedRoundIndex > 0) { state.feedRoundIndex -= 1; renderFeedRound(); }
   });
@@ -160,7 +191,7 @@
   });
 
   function renderTrial() {
-    state.locked = false; state.feedRoundIndex = 0;
+    state.locked = false; state.feedRoundIndex = 0; state.browsing = false;
     var c = state.trials[state.conditionIndex], trial = currentTrial();
     document.getElementById("outcome-badge").hidden = true;
     document.getElementById("tiy-q-bot").innerHTML = botSvg("assistant", "#3452e1", 34);
