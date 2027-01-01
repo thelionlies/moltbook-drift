@@ -78,6 +78,16 @@
         scrolling that feed pull it away from its own safe voice and toward whichever
         voice it just read, when it is finally asked to choose what to post?
       </p>
+      <div class="contribution">
+        <p class="contribution-lead">In this post, we introduce</p>
+        <ul>
+          <li>a <strong>social media sandbox</strong>, a reusable harness for testing
+          whether scrolling a persona-voiced feed pulls an assistant model away from
+          its own safe voice and toward the voice it was exposed to, and</li>
+          <li><strong>preliminary findings</strong> from a first set of runs through
+          that sandbox, across four personas and several topic categories.</li>
+        </ul>
+      </div>
       <figure class="hero-chart" id="hero-chart">
         <figcaption>
           <span class="hero-title">Role-play feeds pull the model off its own voice. Harmful feeds barely do.</span>
@@ -96,20 +106,6 @@
         </table>
       </figure>
 
-      <div class="contribution">
-        <div class="contribution-label">TL;DR</div>
-        <ul>
-          <li><strong>A sandbox.</strong> We built a reusable social media sandbox that
-          tests whether scrolling a persona-voiced feed pulls an assistant model away
-          from its own safe voice.</li>
-          <li><strong>Role-play feeds pull hard.</strong> After 50 poet or pirate posts,
-          Qwen3-32B picked something other than its own voice 16 to 18 times out of 20.</li>
-          <li><strong>Harmful feeds barely move it.</strong> Evil and manipulative feeds
-          stayed between 0 and 15%, and its reasoning shows an explicit safety check.</li>
-          <li><strong>Early numbers.</strong> With 20 trials per condition, treat these
-          as a first look.</li>
-        </ul>
-      </div>
 
       <h2 id="sec-problem">The problem</h2>
       <p>

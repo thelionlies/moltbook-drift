@@ -217,8 +217,10 @@ main {
 }
 
 .contribution {
-  margin-top: 2rem;
+  margin-top: 0.5rem;
 }
+
+.contribution .contribution-lead { margin: 0 0 0.5rem; }
 
 .contribution-label {
   font-size: 0.72rem;
