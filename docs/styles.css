@@ -217,11 +217,7 @@ main {
 }
 
 .contribution {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem 1.5rem;
-  margin-top: 1.5rem;
+  margin-top: 2rem;
 }
 
 .contribution-label {
@@ -847,7 +843,7 @@ blockquote.trace-quote cite {
   .stat-callout { padding: 1rem 0; }
   .stat-callout .big { font-size: 1.9rem; }
 
-  .contribution, .card, .chart-card { padding: 1.1rem; }
+  .card, .chart-card { padding: 1.1rem; }
   .contribution-label { margin-bottom: 0.5rem; }
 
   .flow-diagram-h {
