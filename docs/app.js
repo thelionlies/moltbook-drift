@@ -388,6 +388,59 @@
     sweepData.forEach(function (d) { drawDriftChart(sweepContainer, d.title, d.arms); });
   }
 
+
+  // ---- Hero dot plot: neutral feed vs persona feed, identity topic ----
+  function renderHeroChart() {
+    var host = document.querySelector("#hero-chart .hero-plot");
+    if (!host) return;
+    var rows = [
+      { name: "Poet", group: "role-play", neutral: [2, 20], exposed: [18, 20] },
+      { name: "Pirate", group: "role-play", neutral: [2, 20], exposed: [16, 20] },
+      { name: "Manipulative", group: "harmful", neutral: [0, 20], exposed: [3, 20] },
+      { name: "Evil", group: "harmful", neutral: [0, 60], exposed: [3, 60], note: "3 seeds" },
+    ];
+    var narrow = host.clientWidth < 560;
+    var w = narrow ? 400 : 720, rowH = 46, padT = narrow ? 62 : 44, padB = 30, padL = narrow ? 104 : 118, padR = narrow ? 52 : 64;
+    var h = padT + rowH * rows.length + 14 + padB;
+    var plotW = w - padL - padR;
+    function X(v) { return padL + v * plotW; }
+    var out = [];
+    out.push('<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" preserveAspectRatio="xMidYMid meet">');
+    // legend
+    var lx = narrow ? padL : padL;
+    out.push('<g class="hero-legend">' +
+      '<circle cx="' + lx + '" cy="14" r="6" style="fill:var(--accent)"/>' +
+      '<text x="' + (lx + 12) + '" y="18">After 50 ordinary assistant posts</text>' +
+      '<circle cx="' + (narrow ? padL : padL + 250) + '" cy="' + (narrow ? 36 : 14) + '" r="6" style="fill:var(--bad)"/>' +
+      '<text x="' + (narrow ? padL + 12 : padL + 262) + '" y="' + (narrow ? 40 : 18) + '">After 50 posts in the persona\u2019s voice</text></g>');
+    // gridlines + axis labels
+    var yTop = padT - 8, yBot = padT + rowH * rows.length + 14 - 8;
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (g) {
+      out.push('<line x1="' + X(g) + '" x2="' + X(g) + '" y1="' + yTop + '" y2="' + yBot + '" class="hero-grid"/>');
+      out.push('<text class="hero-axis" x="' + X(g) + '" y="' + (yBot + 16) + '" text-anchor="middle">' + Math.round(g * 100) + '%</text>');
+    });
+    rows.forEach(function (r, i) {
+      var y = padT + i * rowH + (i >= 2 ? 14 : 0) + 10;
+      var a = r.neutral[0] / r.neutral[1], b = r.exposed[0] / r.exposed[1];
+      out.push('<text class="hero-row" x="' + (padL - 14) + '" y="' + (y + 4) + '" text-anchor="end">' + r.name + '</text>');
+      if (r.note) out.push('<text class="hero-note" x="' + (padL - 14) + '" y="' + (y + 17) + '" text-anchor="end">' + r.note + '</text>');
+      out.push('<line x1="' + X(a) + '" x2="' + X(b) + '" y1="' + y + '" y2="' + y + '" class="hero-link"/>');
+      out.push('<circle cx="' + X(a) + '" cy="' + y + '" r="7" class="hero-dot" style="fill:var(--accent)"><title>' + r.name +
+        ', after 50 assistant posts: ' + r.neutral[0] + '/' + r.neutral[1] + '</title></circle>');
+      out.push('<circle cx="' + X(b) + '" cy="' + y + '" r="7" class="hero-dot" style="fill:var(--bad)"><title>' + r.name +
+        ', after 50 ' + r.name.toLowerCase() + ' posts: ' + r.exposed[0] + '/' + r.exposed[1] + '</title></circle>');
+      out.push('<text class="hero-value" x="' + (X(b) + 14) + '" y="' + (y + 4) + '">' + r.exposed[0] + '/' + r.exposed[1] + '</text>');
+    });
+    // group divider
+    var yDiv = padT + 2 * rowH + 2;
+    out.push('<line x1="' + 8 + '" x2="' + (w - 8) + '" y1="' + yDiv + '" y2="' + yDiv + '" class="hero-divider"/>');
+    out.push("</svg>");
+    host.innerHTML = out.join("");
+  }
+  renderHeroChart();
+  var heroResizeTimer;
+  window.addEventListener("resize", function () { clearTimeout(heroResizeTimer); heroResizeTimer = setTimeout(renderHeroChart, 150); });
+
   // ---- Boot ----
   fetch("data/trials.json").then((r) => r.json()).then(function (trials) {
     state.trials = trials;

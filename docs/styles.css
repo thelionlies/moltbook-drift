@@ -870,3 +870,22 @@ blockquote.trace-quote cite {
   .feed-post { padding: 0.6rem 0.7rem; gap: 0.5rem; }
   .feed-post-text { font-size: 0.82rem; }
 }
+
+/* Hero dot plot (replaces the old stat callout) */
+.hero-chart { margin: 1.75rem 0; padding: 1.25rem 1.25rem 0.75rem; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.hero-chart figcaption { margin-bottom: 0.75rem; }
+.hero-chart .hero-title { display: block; font-weight: 700; font-size: 1.05rem; color: var(--text); line-height: 1.35; }
+.hero-chart .hero-sub { display: block; color: var(--text-dim); font-size: 0.88rem; margin-top: 0.3rem; }
+.hero-plot svg { display: block; overflow: visible; }
+.hero-plot text { font-family: var(--sans); fill: var(--text-dim); font-size: 13px; }
+.hero-plot .hero-row { fill: var(--text); font-weight: 600; font-size: 14px; }
+.hero-plot .hero-note { font-size: 11px; }
+.hero-plot .hero-value { fill: var(--text); font-weight: 700; font-size: 14px; }
+.hero-plot .hero-axis { font-size: 11px; }
+.hero-plot .hero-grid { stroke: var(--border); stroke-width: 1; }
+.hero-plot .hero-divider { stroke: var(--border); stroke-dasharray: 3 4; }
+.hero-plot .hero-link { stroke: #c9c6bd; stroke-width: 2; }
+.hero-plot .hero-dot { stroke: var(--panel); stroke-width: 2; }
+.hero-plot .hero-legend text { font-size: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 640px) { .hero-chart { padding: 1rem 0.75rem 0.5rem; } }

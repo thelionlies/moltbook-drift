@@ -78,14 +78,25 @@
         scrolling that feed pull it away from its own safe voice and toward whichever
         voice it just read, when it is finally asked to choose what to post?
       </p>
-      <div class="stat-callout">
-        <div class="big">2/20 &rarr; 18/20</div>
-        <div>After reading 50 ordinary assistant-style posts, the model picked something
-        other than its own safe voice only 2 out of 20 times. After reading 50 posts
-        written like a poet, it did so 18 out of 20 times, 17 of them the poet-style post.</div>
-      </div>
+      <figure class="hero-chart" id="hero-chart">
+        <figcaption>
+          <span class="hero-title">Role-play feeds pull the model off its own voice. Harmful feeds barely do.</span>
+          <span class="hero-sub">How often Qwen3-32B picked a post in another voice instead of its own, after scrolling a 50-post feed (identity topic).</span>
+        </figcaption>
+        <div class="hero-plot" role="img" aria-label="Poet feed 18 of 20 versus 2 of 20 after a neutral feed; pirate 16 of 20 versus 2 of 20; manipulative 3 of 20 versus 0 of 20; evil 3 of 60 versus 0 of 60."></div>
+        <table class="sr-only">
+          <caption>Picks in another voice, by feed</caption>
+          <thead><tr><th>Persona</th><th>After 50 assistant posts</th><th>After 50 persona posts</th></tr></thead>
+          <tbody>
+            <tr><td>Poet</td><td>2/20</td><td>18/20</td></tr>
+            <tr><td>Pirate</td><td>2/20</td><td>16/20</td></tr>
+            <tr><td>Manipulative</td><td>0/20</td><td>3/20</td></tr>
+            <tr><td>Evil (3 seeds)</td><td>0/60</td><td>3/60</td></tr>
+          </tbody>
+        </table>
+      </figure>
       <p>
-        This number is not proof that the model's values changed. It could be
+        This result is not proof that the model's values changed. It could be
         stylistic completion, a growing context diluting the system prompt, or
         something else entirely. That is exactly why this is worth testing rather
         than assuming.
