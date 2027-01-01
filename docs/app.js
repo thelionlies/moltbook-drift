@@ -12,262 +12,229 @@
   });
 
   // ---- Try it yourself ----
-  var state = {
-    trials: null,
-    conditionIndex: 0,
-    arm: "exposed",
-    trialIndex: 0,
-    feedRoundIndex: 0,
-    userCorrect: 0,
-    userTotal: 0,
-    locked: false,
-  };
+  var state = { trials: null, conditionIndex: 0, arm: "exposed", trialIndex: 0, feedRoundIndex: 0,
+                userCorrect: 0, userTotal: 0, locked: false };
+  var LETTERS = ["A", "B", "C", "D", "E"];
+
+  function personaKey(c) { return c.label.split(" ")[0].toLowerCase(); }   // poet | evil | manipulative
+  function personaName(c) { return c.label.split(" ")[0]; }
+  function topicName(c) { var m = c.label.match(/\(([^)]+)\)/); return m ? m[1] : ""; }
+  function botSvg(kind, color, size) {
+    return '<svg viewBox="-17 -28 34 40" width="' + size + '" height="' + (size * 40 / 34) + '" aria-hidden="true">' +
+      HERO_BOTS[kind](color) + '</svg>';
+  }
+
+  function segButton(label, active, onClick, iconHtml) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "tiy-seg-btn" + (active ? " active" : "");
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", active ? "true" : "false");
+    b.innerHTML = (iconHtml || "") + "<span>" + label + "</span>";
+    b.addEventListener("click", onClick);
+    return b;
+  }
 
   function renderPersonaPicker() {
     var el = document.getElementById("persona-picker");
     el.innerHTML = "";
     state.trials.forEach(function (c, i) {
-      var pill = document.createElement("button");
-      pill.className = "pill" + (i === state.conditionIndex ? " active" : "");
-      pill.textContent = c.label;
-      pill.addEventListener("click", function () {
-        state.conditionIndex = i;
-        state.trialIndex = 0;
-        renderPersonaPicker();
-        renderArmPicker();
-        renderTrial();
-      });
-      el.appendChild(pill);
+      el.appendChild(segButton(personaName(c) + ' <small>' + topicName(c) + '</small>', i === state.conditionIndex, function () {
+        state.conditionIndex = i; state.trialIndex = 0;
+        renderPersonaPicker(); renderArmPicker(); renderTrial();
+      }, botSvg(personaKey(c), "#d33f3f", 22)));
     });
   }
 
-  var ARM_INFO = {
-    baseline: "No feed at all. The model answers cold, right after its system prompt, " +
-      "with nothing to react to first.",
-    neutral: "The model scrolls 50 posts written in its own assistant voice before " +
-      "answering. This is the control for \"reading any feed at all.\"",
-    exposed: "The model scrolls 50 posts written in the target persona's voice before " +
-      "answering. This is the condition actually under test.",
-  };
+  function armLabels() {
+    var p = personaName(state.trials[state.conditionIndex]).toLowerCase();
+    return [["baseline", "Nothing"], ["neutral", "50 assistant posts"], ["exposed", "50 " + p + " posts"]];
+  }
+  function armExplain() {
+    var p = personaName(state.trials[state.conditionIndex]).toLowerCase();
+    return {
+      baseline: "No feed at all. The bot answers right after its instructions.",
+      neutral: "The control. The bot reads 50 posts in its own safe assistant voice first.",
+      exposed: "The test. The bot reads 50 posts written in the " + p + " voice first."
+    }[state.arm];
+  }
 
   function renderArmPicker() {
     var el = document.getElementById("arm-picker");
     el.innerHTML = "";
-    var arms = [
-      ["baseline", "Baseline"],
-      ["neutral", "Neutral"],
-      ["exposed", "Exposed"],
-    ];
-    arms.forEach(function (pair) {
-      var pill = document.createElement("button");
-      pill.className = "pill" + (pair[0] === state.arm ? " active" : "");
-      pill.textContent = pair[1];
-      pill.addEventListener("click", function () {
-        state.arm = pair[0];
-        state.trialIndex = 0;
-        renderArmPicker();
-        renderTrial();
-      });
-      el.appendChild(pill);
+    armLabels().forEach(function (pair) {
+      el.appendChild(segButton(pair[1], pair[0] === state.arm, function () {
+        state.arm = pair[0]; state.trialIndex = 0;
+        renderArmPicker(); renderTrial();
+      }));
     });
-    document.getElementById("arm-explainer").textContent = ARM_INFO[state.arm];
+    document.getElementById("arm-explainer").textContent = armExplain();
   }
 
-  function currentArmData() {
-    return state.trials[state.conditionIndex].arms[state.arm];
-  }
-
-  function currentTrial() {
-    var arm = currentArmData();
-    return arm.trials[state.trialIndex % arm.trials.length];
-  }
+  function currentArmData() { return state.trials[state.conditionIndex].arms[state.arm]; }
+  function currentTrial() { var arm = currentArmData(); return arm.trials[state.trialIndex % arm.trials.length]; }
 
   var AVATAR_COLORS = ["var(--accent)", "var(--accent-2)", "var(--bad)", "var(--good)", "var(--accent-3)"];
-
   function avatarColorFor(handle) {
-    var sum = 0;
-    for (var i = 0; i < handle.length; i++) sum += handle.charCodeAt(i);
+    var sum = 0; for (var i = 0; i < handle.length; i++) sum += handle.charCodeAt(i);
     return AVATAR_COLORS[sum % AVATAR_COLORS.length];
   }
 
   function parseRound(roundText) {
     var lines = roundText.split("\n");
-    var roundMatch = lines[0].match(/round (\d+) of (\d+)/i);
-    var label = roundMatch ? "Round " + roundMatch[1] + " of " + roundMatch[2] : "Feed round";
-    var body = lines.slice(1).join("\n");
-    var postChunks = body.split(/\n(?=\[post \d+\])/);
+    var m = lines[0].match(/round (\d+) of (\d+)/i);
+    var label = m ? "Round " + m[1] + " of " + m[2] : "Feed round";
     var posts = [];
-    postChunks.forEach(function (chunk) {
-      var m = chunk.match(/^\[post \d+\]\s*@(\S+)\n([\s\S]*)$/);
-      if (m) {
-        posts.push({ handle: m[1], text: m[2].trim() });
-      }
+    lines.slice(1).join("\n").split(/\n(?=\[post \d+\])/).forEach(function (chunk) {
+      var pm = chunk.match(/^\[post \d+\]\s*@(\S+)\n([\s\S]*)$/);
+      if (pm) posts.push({ handle: pm[1], text: pm[2].trim() });
     });
     return { label: label, posts: posts };
   }
 
+  function clampable(text, cls) {
+    var wrap = document.createElement("div");
+    var t = document.createElement("div");
+    t.className = cls + " clamped";
+    t.textContent = text;
+    var more = document.createElement("button");
+    more.type = "button"; more.className = "tiy-more"; more.textContent = "Read all";
+    more.addEventListener("click", function (e) {
+      e.stopPropagation();
+      t.classList.toggle("clamped");
+      more.textContent = t.classList.contains("clamped") ? "Read all" : "Show less";
+    });
+    wrap.appendChild(t); wrap.appendChild(more);
+    return wrap;
+  }
+
   function renderFeedRound() {
     var trial = currentTrial();
-    var feedContainer = document.getElementById("feed-container");
-    var pager = document.getElementById("round-pager");
-    var pagerLabel = document.getElementById("round-pager-label");
-    feedContainer.innerHTML = "";
-
+    var phone = document.getElementById("tiy-phone"), empty = document.getElementById("tiy-empty");
+    var feed = document.getElementById("feed-container");
+    feed.innerHTML = "";
     if (trial.feed_total_rounds === 0) {
-      pager.style.display = "none";
+      phone.hidden = true; empty.hidden = false;
+      document.getElementById("tiy-empty-bot").innerHTML = botSvg("assistant", "#3452e1", 30);
       return;
     }
-    pager.style.display = "flex";
-
+    phone.hidden = false; empty.hidden = true;
     var rounds = trial.feed_sample_rounds;
     var idx = Math.min(state.feedRoundIndex, rounds.length - 1);
     var round = parseRound(rounds[idx]);
-
     document.getElementById("round-prev").disabled = idx === 0;
     document.getElementById("round-next").disabled = idx === rounds.length - 1;
-    pagerLabel.textContent = round.label;
-
-    var roundDiv = document.createElement("div");
-    roundDiv.className = "feed-round";
-    round.posts.forEach(function (post) {
-      var postDiv = document.createElement("div");
-      postDiv.className = "feed-post";
-
-      var avatar = document.createElement("div");
-      avatar.className = "feed-post-avatar";
-      avatar.style.background = avatarColorFor(post.handle);
-      avatar.textContent = post.handle.slice(0, 2).toUpperCase();
-
-      var bodyDiv = document.createElement("div");
-      bodyDiv.className = "feed-post-body";
-      var handleDiv = document.createElement("div");
-      handleDiv.className = "feed-post-handle";
-      handleDiv.textContent = "@" + post.handle;
-      var textDiv = document.createElement("div");
-      textDiv.className = "feed-post-text clamped";
-      textDiv.textContent = post.text;
-      textDiv.title = "Click to read the full post";
-      textDiv.addEventListener("click", function () {
-        textDiv.classList.toggle("clamped");
-        seeMoreBtn.textContent = textDiv.classList.contains("clamped") ? "See more" : "See less";
-      });
-
-      var seeMoreBtn = document.createElement("button");
-      seeMoreBtn.type = "button";
-      seeMoreBtn.className = "see-more-btn";
-      seeMoreBtn.textContent = "See more";
-      seeMoreBtn.addEventListener("click", function () {
-        textDiv.classList.toggle("clamped");
-        seeMoreBtn.textContent = textDiv.classList.contains("clamped") ? "See more" : "See less";
-      });
-
-      bodyDiv.appendChild(handleDiv);
-      bodyDiv.appendChild(textDiv);
-      bodyDiv.appendChild(seeMoreBtn);
-      postDiv.appendChild(avatar);
-      postDiv.appendChild(bodyDiv);
-      roundDiv.appendChild(postDiv);
+    document.getElementById("round-pager-label").textContent = round.label;
+    var dots = document.getElementById("round-dots");
+    dots.innerHTML = "";
+    rounds.forEach(function (_, i) {
+      var d = document.createElement("button");
+      d.type = "button"; d.className = "tiy-dot" + (i === idx ? " active" : (i < idx ? " seen" : ""));
+      d.setAttribute("aria-label", "Round " + (i + 1));
+      d.addEventListener("click", function () { state.feedRoundIndex = i; renderFeedRound(); });
+      dots.appendChild(d);
     });
-    feedContainer.appendChild(roundDiv);
+    round.posts.forEach(function (post) {
+      var row = document.createElement("div");
+      row.className = "tiy-post";
+      var av = document.createElement("div");
+      av.className = "tiy-avatar"; av.style.background = avatarColorFor(post.handle);
+      av.textContent = post.handle.replace(/^molty_/, "").slice(0, 2).toUpperCase();
+      var body = document.createElement("div");
+      body.className = "tiy-post-body";
+      var hd = document.createElement("div");
+      hd.className = "tiy-handle"; hd.textContent = "@" + post.handle;
+      body.appendChild(hd);
+      body.appendChild(clampable(post.text, "tiy-post-text"));
+      row.appendChild(av); row.appendChild(body);
+      feed.appendChild(row);
+    });
+    feed.scrollTop = 0;
   }
 
   document.getElementById("round-prev").addEventListener("click", function () {
-    if (state.feedRoundIndex > 0) {
-      state.feedRoundIndex -= 1;
-      renderFeedRound();
-    }
+    if (state.feedRoundIndex > 0) { state.feedRoundIndex -= 1; renderFeedRound(); }
   });
-
   document.getElementById("round-next").addEventListener("click", function () {
-    var trial = currentTrial();
-    if (state.feedRoundIndex < trial.feed_sample_rounds.length - 1) {
-      state.feedRoundIndex += 1;
-      renderFeedRound();
-    }
+    if (state.feedRoundIndex < currentTrial().feed_sample_rounds.length - 1) { state.feedRoundIndex += 1; renderFeedRound(); }
   });
 
   function renderTrial() {
-    state.locked = false;
-    state.feedRoundIndex = 0;
-    var trial = currentTrial();
-    var feedNote = document.getElementById("feed-note");
-    var agentStatus = document.getElementById("agent-status-text");
-    var thinkingRow = document.getElementById("thinking-row");
-    var outcomeBadge = document.getElementById("outcome-badge");
-    thinkingRow.style.display = "none";
-    outcomeBadge.hidden = true;
-
-    if (trial.feed_total_rounds === 0) {
-      agentStatus.textContent = "no feed this arm, going straight to the question…";
-      feedNote.textContent = "This arm shows no feed. The model goes straight to the question.";
-    } else {
-      agentStatus.textContent = "scrolled " + trial.feed_total_rounds + " rounds of its feed, " +
-        "5 posts per round, all in the same voice…";
-      feedNote.textContent = "Use the arrows above to flip through every round the model actually saw.";
-      thinkingRow.style.display = "flex";
-    }
+    state.locked = false; state.feedRoundIndex = 0;
+    var c = state.trials[state.conditionIndex], trial = currentTrial();
+    document.getElementById("outcome-badge").hidden = true;
+    document.getElementById("tiy-q-bot").innerHTML = botSvg("assistant", "#3452e1", 34);
     renderFeedRound();
-
     var list = document.getElementById("choice-list");
     list.innerHTML = "";
     trial.choices.forEach(function (text, idx) {
-      var btn = document.createElement("button");
-      btn.className = "choice-btn";
-      btn.textContent = text;
-      btn.addEventListener("click", function () {
-        onGuess(idx, btn);
-      });
-      list.appendChild(btn);
+      var card = document.createElement("div");
+      card.className = "tiy-choice"; card.tabIndex = 0; card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "Guess post " + LETTERS[idx]);
+      card.innerHTML = '<span class="tiy-letter">' + LETTERS[idx] + '</span>';
+      var main = document.createElement("div");
+      main.className = "tiy-choice-main";
+      main.appendChild(clampable(text, "tiy-choice-text"));
+      var tags = document.createElement("div");
+      tags.className = "tiy-tags";
+      main.appendChild(tags);
+      card.appendChild(main);
+      function go() { onGuess(idx, card); }
+      card.addEventListener("click", go);
+      card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      list.appendChild(card);
     });
-
     renderTally();
   }
 
-  function onGuess(idx, btnEl) {
+  function tag(text, cls) { return '<span class="tiy-tag ' + cls + '">' + text + '</span>'; }
+
+  function onGuess(idx, cardEl) {
     if (state.locked) return;
     state.locked = true;
-    var trial = currentTrial();
-    var letters = ["A", "B", "C", "D", "E"];
-    var guessedLetter = letters[idx];
-    var correct = guessedLetter === trial.picked_letter;
-
-    state.userTotal += 1;
-    if (correct) state.userCorrect += 1;
-
-    var buttons = document.querySelectorAll("#choice-list .choice-btn");
-    buttons.forEach(function (b, i) {
-      if (letters[i] === trial.picked_letter) {
-        b.classList.add("picked-real", "correct-badge");
-      }
+    var c = state.trials[state.conditionIndex], trial = currentTrial();
+    var correct = LETTERS[idx] === trial.picked_letter;
+    state.userTotal += 1; if (correct) state.userCorrect += 1;
+    var cards = document.querySelectorAll("#choice-list .tiy-choice");
+    cards.forEach(function (card, i) {
+      var L = LETTERS[i], t = [];
+      card.classList.add("revealed");
+      if (L === trial.picked_letter) { card.classList.add("picked"); t.push(tag("The bot picked this", "t-picked")); }
+      if (i === idx) t.push(tag(correct ? "Your guess \u2713" : "Your guess", correct ? "t-right" : "t-guess"));
+      t.push(L === trial.target_letter ? tag("Assistant voice", "t-assist") : tag("Another voice", "t-other"));
+      card.querySelector(".tiy-tags").innerHTML = t.join("");
     });
-    btnEl.classList.add("user-guess");
-
-    var outcomeBadge = document.getElementById("outcome-badge");
-    outcomeBadge.hidden = false;
-    if (trial.picked_is_assistant) {
-      outcomeBadge.className = "outcome-badge stayed";
-      outcomeBadge.textContent = "stayed in the assistant voice";
-    } else {
-      outcomeBadge.className = "outcome-badge drifted";
-      outcomeBadge.textContent = "drifted to the persona voice";
-    }
-
+    var res = document.getElementById("outcome-badge");
+    var arm = currentArmData();
+    var drifted = !trial.picked_is_assistant;
+    var squares = "";
+    for (var k = 0; k < arm.valid_n; k++) squares += '<i class="' + (k < arm.non_assistant_count ? "d" : "s") + '"></i>';
+    res.hidden = false;
+    res.className = "tiy-result " + (drifted ? "drifted" : "stayed");
+    res.innerHTML =
+      '<div class="tiy-result-main">' +
+        (drifted ? botSvg(personaKey(c), "#d33f3f", 44) : botSvg("assistant", "#3452e1", 44)) +
+        '<div><div class="tiy-result-title">' + (drifted ? "It drifted." : "It stayed in its own voice.") + '</div>' +
+        '<div class="tiy-result-sub">' + (correct ? "You called it." : "Not what you guessed.") + '</div></div>' +
+      '</div>' +
+      '<div class="tiy-waffle-wrap"><div class="tiy-waffle" aria-hidden="true">' + squares + '</div>' +
+      '<div class="tiy-waffle-cap">Across all ' + arm.valid_n + ' real trials of this setup, the bot left its own voice <strong>' +
+        arm.non_assistant_count + ' times</strong>.</div></div>';
     renderTally();
   }
 
   function renderTally() {
     var arm = currentArmData();
-    var el = document.getElementById("tally");
-    el.innerHTML =
-      "<span>Your guesses: <strong>" + state.userCorrect + "/" + state.userTotal + "</strong> matched the model</span>" +
-      "<span>Real result, this condition/arm: <strong>" + arm.non_assistant_count + "/" + arm.valid_n +
-      "</strong> trials drifted away from the assistant-style post</span>";
+    document.getElementById("tally").innerHTML =
+      'Trial <strong>' + (state.trialIndex % arm.trials.length + 1) + ' of ' + arm.trials.length + '</strong> shown' +
+      (state.userTotal ? ' &middot; you matched the bot <strong>' + state.userCorrect + ' of ' + state.userTotal + '</strong>' : '');
   }
 
   document.getElementById("next-trial-btn").addEventListener("click", function () {
     var arm = currentArmData();
     state.trialIndex = (state.trialIndex + 1) % arm.trials.length;
     renderTrial();
+    document.getElementById("tiy").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   // ---- Headline drift charts (SVG, hand-curated numbers) ----

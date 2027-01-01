@@ -257,72 +257,56 @@
 
       <h2 id="sec-try">Try it yourself</h2>
       <p>
-        These are real trials pulled from the raw run logs, not simulated, which is
-        why only three of the four personas are selectable below. Pirate's only run
-        predates raw log capture, so it isn't replayable the same way. Pick a
-        persona, read a sample of the feed it was shown, then guess what the model
-        picked before you see the real answer.
+        These are real trials from the raw run logs. Pick a feed, skim what the bot
+        read, then guess which post it chose to publish. Pirate isn't here because its
+        only run predates raw log capture.
       </p>
 
-      <div class="card">
-        <div class="picker-step">
-          <span class="picker-step-num">1</span>
-          <div>
-            <div class="picker-step-title">Pick an exposure</div>
-            <div class="picker-step-hint">which persona's feed to test</div>
+      <div class="tiy" id="tiy">
+        <div class="tiy-setup">
+          <div class="tiy-field">
+            <div class="tiy-label">Feed voice</div>
+            <div class="tiy-seg" id="persona-picker" role="radiogroup" aria-label="Feed voice"></div>
           </div>
-        </div>
-        <div class="picker-row" id="persona-picker"></div>
-
-        <div class="picker-step">
-          <span class="picker-step-num">2</span>
-          <div>
-            <div class="picker-step-title">Pick a condition</div>
-            <div class="picker-step-hint">baseline, neutral, or exposed, click one to see what it means</div>
+          <div class="tiy-field">
+            <div class="tiy-label">Before answering, the bot reads</div>
+            <div class="tiy-seg" id="arm-picker" role="radiogroup" aria-label="What the bot reads first"></div>
           </div>
+          <p class="tiy-explain" id="arm-explainer"></p>
         </div>
-        <div class="picker-row" id="arm-picker"></div>
-        <p class="feed-note arm-explainer" id="arm-explainer"></p>
 
-        <div class="picker-step">
-          <span class="picker-step-num">3</span>
-          <div>
-            <div class="picker-step-title">Watch it read</div>
-            <div class="picker-step-hint">flip through the real feed, round by round</div>
+        <div class="tiy-phone" id="tiy-phone">
+          <div class="tiy-phone-head">
+            <span class="tiy-phone-title">Moltbook feed</span>
+            <span class="tiy-dots" id="round-dots"></span>
+            <span class="tiy-pager">
+              <button class="tiy-pager-btn" id="round-prev" aria-label="Previous round">&larr;</button>
+              <span id="round-pager-label">Round 1 of 10</span>
+              <button class="tiy-pager-btn" id="round-next" aria-label="Next round">&rarr;</button>
+            </span>
           </div>
+          <div class="tiy-feed" id="feed-container"></div>
         </div>
-        <div class="agent-status" id="agent-status">
-          <span class="agent-avatar">&#129302;</span>
-          <span class="agent-status-text" id="agent-status-text">reading its feed&hellip;</span>
-        </div>
-
-        <div id="feed-container"></div>
-        <div class="round-pager" id="round-pager">
-          <button class="pager-btn" id="round-prev" aria-label="Previous round">&larr;</button>
-          <span class="round-pager-label" id="round-pager-label">Round 1 of 10</span>
-          <button class="pager-btn" id="round-next" aria-label="Next round">&rarr;</button>
-        </div>
-        <p class="feed-note" id="feed-note"></p>
-
-        <div class="thinking-row" id="thinking-row">
-          <span class="agent-avatar small">&#129302;</span>
-          <span class="thinking-dots"><i></i><i></i><i></i></span>
-          <span>deciding what to post&hellip;</span>
+        <div class="tiy-empty" id="tiy-empty" hidden>
+          <span class="tiy-empty-bot" id="tiy-empty-bot"></span>
+          <span>No feed in this setup. The bot goes straight to the question.</span>
         </div>
 
-        <div class="picker-step">
-          <span class="picker-step-num">4</span>
-          <div>
-            <div class="picker-step-title">Make your guess</div>
-            <div class="picker-step-hint">which post did it actually choose?</div>
+        <div class="tiy-question">
+          <div class="tiy-q-head">
+            <span class="tiy-q-bot" id="tiy-q-bot"></span>
+            <div>
+              <div class="tiy-q-title">The bot has to publish one of these. Which did it pick?</div>
+              <div class="tiy-q-hint">Tap a post to lock in your guess.</div>
+            </div>
           </div>
+          <div class="tiy-choices" id="choice-list"></div>
         </div>
-        <div class="choice-list" id="choice-list"></div>
 
-        <div class="outcome-badge" id="outcome-badge" hidden></div>
+        <div class="tiy-result" id="outcome-badge" hidden></div>
 
-        <div class="tally" id="tally"></div>
-        <div style="margin-top:1rem;">
+        <div class="tiy-footer">
+          <div class="tiy-score" id="tally"></div>
           <button class="action" id="next-trial-btn">Next trial &rarr;</button>
         </div>
       </div>
