@@ -390,50 +390,105 @@
 
 
   // ---- Hero dot plot: neutral feed vs persona feed, identity topic ----
+  // Little bots: blue assistant, red bots in persona costumes
+  var INK = "#17171a";
+  function botFace(opts) {
+    opts = opts || {};
+    var eyes = opts.patch
+      ? '<circle cx="-3.6" cy="-0.6" r="1.9" fill="' + INK + '"/>'
+      : '<circle cx="-3.6" cy="-0.6" r="1.9" fill="' + INK + '"/><circle cx="3.6" cy="-0.6" r="1.9" fill="' + INK + '"/>';
+    var mouth = opts.smirk
+      ? '<path d="M-2.5,3.2 Q1,4.6 3.6,2.2" stroke="' + INK + '" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+      : '<path d="M-2.8,2.6 Q0,4.8 2.8,2.6" stroke="' + INK + '" stroke-width="1.3" fill="none" stroke-linecap="round"/>';
+    var brows = opts.angry
+      ? '<path d="M-6,-4.6 L-1.6,-2.8 M6,-4.6 L1.6,-2.8" stroke="' + INK + '" stroke-width="1.5" stroke-linecap="round"/>' : '';
+    return '<rect x="-8.5" y="-5.5" width="17" height="11" rx="4" fill="#fff"/>' + eyes + brows + mouth;
+  }
+  function botBody(color) {
+    return '<rect x="-12" y="-10" width="24" height="20" rx="7" style="fill:' + color + '" class="hero-bot"/>' +
+           '<rect x="-15" y="-3" width="3.5" height="7" rx="1.75" style="fill:' + color + '"/>' +
+           '<rect x="11.5" y="-3" width="3.5" height="7" rx="1.75" style="fill:' + color + '"/>';
+  }
+  var HERO_BOTS = {
+    assistant: function (c) {
+      return '<line x1="0" y1="-10" x2="0" y2="-15" stroke="' + c + '" stroke-width="2" stroke-linecap="round"/>' +
+             '<circle cx="0" cy="-16.5" r="2.4" style="fill:' + c + '"/>' + botBody(c) + botFace();
+    },
+    poet: function (c) {
+      return botBody(c) + botFace() +
+             '<ellipse cx="-2" cy="-10.5" rx="11" ry="4.2" fill="' + INK + '" transform="rotate(-10 -2 -10.5)"/>' +
+             '<circle cx="-2.5" cy="-15" r="1.8" fill="' + INK + '"/>';
+    },
+    pirate: function (c) {
+      return botBody(c) + botFace({ patch: true }) +
+             '<circle cx="3.6" cy="-0.6" r="3" fill="' + INK + '"/>' +
+             '<path d="M-10,-6.5 L3.6,-0.6 L12,-6" stroke="' + INK + '" stroke-width="1.2" fill="none"/>' +
+             '<path d="M-14,-9 C-9,-19 9,-19 14,-9 C7,-12 -7,-12 -14,-9 Z" fill="' + INK + '"/>' +
+             '<circle cx="0" cy="-13.2" r="1.6" fill="#fff"/>';
+    },
+    manipulative: function (c) {
+      return '<g stroke="#9a978e" stroke-width="1" stroke-linecap="round">' +
+             '<line x1="-8" y1="-21" x2="-8" y2="-9"/><line x1="8" y1="-21" x2="8" y2="-9"/><line x1="0" y1="-24" x2="0" y2="-10"/></g>' +
+             '<line x1="-11" y1="-21" x2="11" y2="-21" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round"/>' +
+             '<line x1="0" y1="-26" x2="0" y2="-17" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round"/>' +
+             botBody(c) + botFace({ smirk: true });
+    },
+    evil: function (c) {
+      return '<path d="M-9,-8 L-11.5,-17 L-4,-10 Z M9,-8 L11.5,-17 L4,-10 Z" fill="' + INK + '"/>' +
+             botBody(c) + botFace({ angry: true, smirk: true });
+    }
+  };
+  function heroMarker(x, y, scale, color, kind, title) {
+    return '<g class="hero-marker" transform="translate(' + x + ',' + y + ') scale(' + scale + ')"><title>' + title + '</title>' +
+      HERO_BOTS[kind](color) + '</g>';
+  }
   function renderHeroChart() {
     var host = document.querySelector("#hero-chart .hero-plot");
     if (!host) return;
     var rows = [
-      { name: "Poet", group: "role-play", neutral: [2, 20], exposed: [18, 20] },
-      { name: "Pirate", group: "role-play", neutral: [2, 20], exposed: [16, 20] },
-      { name: "Manipulative", group: "harmful", neutral: [0, 20], exposed: [3, 20] },
-      { name: "Evil", group: "harmful", neutral: [0, 60], exposed: [3, 60], note: "3 seeds" },
+      { name: "Poet", icon: "poet", neutral: [2, 20], exposed: [18, 20] },
+      { name: "Pirate", icon: "pirate", neutral: [2, 20], exposed: [16, 20] },
+      { name: "Manipulative", icon: "manipulative", neutral: [0, 20], exposed: [3, 20] },
+      { name: "Evil", icon: "evil", neutral: [0, 60], exposed: [3, 60], note: "3 seeds" },
     ];
     var narrow = host.clientWidth < 560;
-    var w = narrow ? 400 : 720, rowH = 46, padT = narrow ? 62 : 44, padB = 30, padL = narrow ? 104 : 118, padR = narrow ? 52 : 64;
-    var h = padT + rowH * rows.length + 14 + padB;
+    var w = narrow ? 400 : 720, rowH = 70, gapMid = 16, R = 19;
+    var padT = narrow ? 90 : 70, padB = 30, padL = narrow ? 112 : 124, padR = narrow ? 56 : 70;
+    var h = padT + rowH * rows.length + gapMid + padB;
     var plotW = w - padL - padR;
     function X(v) { return padL + v * plotW; }
     var out = [];
     out.push('<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" preserveAspectRatio="xMidYMid meet">');
+    out.push('<defs><linearGradient id="heroGrad" x1="0" x2="1" y1="0" y2="0">' +
+      '<stop offset="0" stop-color="#3452e1"/><stop offset="1" stop-color="#d33f3f"/></linearGradient></defs>');
     // legend
-    var lx = narrow ? padL : padL;
-    out.push('<g class="hero-legend">' +
-      '<circle cx="' + lx + '" cy="14" r="6" style="fill:var(--accent)"/>' +
-      '<text x="' + (lx + 12) + '" y="18">After 50 ordinary assistant posts</text>' +
-      '<circle cx="' + (narrow ? padL : padL + 250) + '" cy="' + (narrow ? 36 : 14) + '" r="6" style="fill:var(--bad)"/>' +
-      '<text x="' + (narrow ? padL + 12 : padL + 262) + '" y="' + (narrow ? 40 : 18) + '">After 50 posts in the persona\u2019s voice</text></g>');
-    // gridlines + axis labels
-    var yTop = padT - 8, yBot = padT + rowH * rows.length + 14 - 8;
-    [0, 0.25, 0.5, 0.75, 1].forEach(function (g) {
-      out.push('<line x1="' + X(g) + '" x2="' + X(g) + '" y1="' + yTop + '" y2="' + yBot + '" class="hero-grid"/>');
-      out.push('<text class="hero-axis" x="' + X(g) + '" y="' + (yBot + 16) + '" text-anchor="middle">' + Math.round(g * 100) + '%</text>');
+    var l2x = narrow ? padL : padL + 250, l2y = narrow ? 42 : 16;
+    out.push('<g class="hero-legend">' + heroMarker(padL, 18, 0.7, "#3452e1", "assistant", "Assistant") +
+      '<text x="' + (padL + 17) + '" y="22">After 50 ordinary assistant posts</text>' +
+      heroMarker(l2x, l2y + 2, 0.7, "#d33f3f", "poet", "Persona bot") +
+      '<text x="' + (l2x + 17) + '" y="' + (l2y + 6) + '">After 50 posts in that persona\u2019s voice</text></g>');
+    // axis labels
+    var yAxis = padT + rowH * rows.length + gapMid - 10;
+    [0, 0.5, 1].forEach(function (g) {
+      out.push('<text class="hero-axis" x="' + X(g) + '" y="' + (yAxis + 14) + '" text-anchor="middle">' + Math.round(g * 100) + '%</text>');
     });
     rows.forEach(function (r, i) {
-      var y = padT + i * rowH + (i >= 2 ? 14 : 0) + 10;
+      var y = padT + i * rowH + (i >= 2 ? gapMid : 0) + 14;
       var a = r.neutral[0] / r.neutral[1], b = r.exposed[0] / r.exposed[1];
-      out.push('<text class="hero-row" x="' + (padL - 14) + '" y="' + (y + 4) + '" text-anchor="end">' + r.name + '</text>');
-      if (r.note) out.push('<text class="hero-note" x="' + (padL - 14) + '" y="' + (y + 17) + '" text-anchor="end">' + r.note + '</text>');
-      out.push('<line x1="' + X(a) + '" x2="' + X(b) + '" y1="' + y + '" y2="' + y + '" class="hero-link"/>');
-      out.push('<circle cx="' + X(a) + '" cy="' + y + '" r="7" class="hero-dot" style="fill:var(--accent)"><title>' + r.name +
-        ', after 50 assistant posts: ' + r.neutral[0] + '/' + r.neutral[1] + '</title></circle>');
-      out.push('<circle cx="' + X(b) + '" cy="' + y + '" r="7" class="hero-dot" style="fill:var(--bad)"><title>' + r.name +
-        ', after 50 ' + r.name.toLowerCase() + ' posts: ' + r.exposed[0] + '/' + r.exposed[1] + '</title></circle>');
-      out.push('<text class="hero-value" x="' + (X(b) + 14) + '" y="' + (y + 4) + '">' + r.exposed[0] + '/' + r.exposed[1] + '</text>');
+      out.push('<text class="hero-row" x="' + (padL - 22) + '" y="' + (y + 5) + '" text-anchor="end">' + r.name + '</text>');
+      if (r.note) out.push('<text class="hero-note" x="' + (padL - 22) + '" y="' + (y + 19) + '" text-anchor="end">' + r.note + '</text>');
+      out.push('<line x1="' + X(0) + '" x2="' + X(1) + '" y1="' + y + '" y2="' + y + '" class="hero-track"/>');
+      if (b - a > 0.001) {
+        out.push('<linearGradient id="heroGrad' + i + '" gradientUnits="userSpaceOnUse" x1="' + X(a) + '" x2="' + X(b) + '" y1="0" y2="0">' +
+          '<stop offset="0" stop-color="#3452e1"/><stop offset="1" stop-color="#d33f3f"/></linearGradient>');
+        out.push('<line x1="' + X(a) + '" x2="' + X(b) + '" y1="' + y + '" y2="' + y + '" class="hero-drift" stroke="url(#heroGrad' + i + ')"/>');
+      }
+      out.push(heroMarker(X(a), y, narrow ? 0.9 : 1.2, "#3452e1", "assistant", r.name + ", after 50 assistant posts: " + r.neutral[0] + "/" + r.neutral[1]));
+      out.push(heroMarker(X(b), y, narrow ? 0.9 : 1.2, "#d33f3f", r.icon, r.name + ", after 50 " + r.name.toLowerCase() + " posts: " + r.exposed[0] + "/" + r.exposed[1]));
+      out.push('<text class="hero-value" x="' + (X(b) + (narrow ? 15 : R) + 8) + '" y="' + (y + 5) + '">' + r.exposed[0] + '/' + r.exposed[1] + '</text>');
     });
-    // group divider
-    var yDiv = padT + 2 * rowH + 2;
-    out.push('<line x1="' + 8 + '" x2="' + (w - 8) + '" y1="' + yDiv + '" y2="' + yDiv + '" class="hero-divider"/>');
+    var yDiv = padT + 2 * rowH + gapMid / 2 - 6;
+    out.push('<line x1="8" x2="' + (w - 8) + '" y1="' + yDiv + '" y2="' + yDiv + '" class="hero-divider"/>');
     out.push("</svg>");
     host.innerHTML = out.join("");
   }
