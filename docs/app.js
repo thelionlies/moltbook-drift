@@ -497,6 +497,23 @@
   var heroResizeTimer;
   window.addEventListener("resize", function () { clearTimeout(heroResizeTimer); heroResizeTimer = setTimeout(renderHeroChart, 150); });
 
+  // ---- Copy BibTeX ----
+  (function () {
+    var btn = document.getElementById("bibtex-copy");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var text = document.getElementById("bibtex-code").textContent;
+      function done(ok) { btn.textContent = ok ? "Copied" : "Press Ctrl+C"; setTimeout(function () { btn.textContent = "Copy"; }, 1600); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else {
+        var r = document.createRange(); r.selectNodeContents(document.getElementById("bibtex-code"));
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        try { done(document.execCommand("copy")); } catch (e) { done(false); }
+      }
+    });
+  })();
+
   // ---- Boot ----
   fetch("data/trials.json").then((r) => r.json()).then(function (trials) {
     state.trials = trials;

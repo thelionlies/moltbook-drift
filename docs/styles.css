@@ -986,3 +986,11 @@ blockquote.trace-quote cite {
 .tiy-link:hover { text-decoration: underline; }
 .tiy-phone-head .tiy-link { font-size: 0.78rem; }
 .tiy-bot { display: block; flex-shrink: 0; }
+
+/* Cite this work */
+.cite-text { font-size: 0.95rem; }
+.bibtex { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin: 1rem 0 2rem; background: var(--panel); }
+.bibtex-head { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.9rem; background: var(--panel-2); border-bottom: 1px solid var(--border); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
+.bibtex-copy { border: 1px solid var(--border); background: var(--panel); border-radius: 7px; padding: 0.25rem 0.7rem; font: 600 0.78rem var(--sans); color: var(--text); cursor: pointer; text-transform: none; letter-spacing: 0; }
+.bibtex-copy:hover { border-color: var(--accent); }
+.bibtex pre { margin: 0; padding: 0.9rem 1rem; overflow-x: auto; font: 0.8rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
